@@ -166,7 +166,7 @@ window.TUR_ARZON_I18N = {
       items: [
         {
           name: "Azizbek Karimov",
-          route: "Umra ziyorati • 10 kun",
+          route: "Umra ziyorati • 14 kun",
           text: "Ota-onam bilan Umra safariga bordik. Mehmonxonalar Haramga juda yaqin edi, ellikboshimiz har bir amal va ziyoratda yo'l-yo'riq ko'rsatib turdi. Kattakon rahmat!"
         },
         {
@@ -439,7 +439,7 @@ window.TUR_ARZON_I18N = {
       items: [
         {
           name: "Азизбек Каримов",
-          route: "Умра • 10 дней",
+          route: "Умра • 14 дней",
           text: "Летал в Умру вместе с родителями. Отели находились в пешей доступности от Харама, гид внимательно помогал на каждом этапе. Огромная благодарность команде!"
         },
         {
@@ -712,7 +712,7 @@ window.TUR_ARZON_I18N = {
       items: [
         {
           name: "Azizbek Karimov",
-          route: "Umrah Pilgrimage • 10 Days",
+          route: "Umrah Pilgrimage • 14 Days",
           text: "Took my parents on Umrah with TurArzon. Our hotels were minutes from the Haram and our group leader guided every step warmly. Deeply grateful!"
         },
         {
