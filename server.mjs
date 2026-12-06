@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ensureWeeklyPromo, verifyPromoCode } from "./promo-manager.mjs";
+import { processBookingRequest, readJsonBody, sendJson } from "./api/_lib/booking.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = __dirname;
@@ -12,7 +13,9 @@ const BLOCKED_FILES = new Set([
   ".env",
   ".env.example",
   ".gitignore",
+  ".vercelignore",
   ".promo-state.json",
+  "vercel.json",
   "server.mjs",
   "promo-manager.mjs",
   "telegram-setup.mjs",
@@ -66,48 +69,9 @@ function getPromoConfig() {
   return {
     token: process.env.TELEGRAM_BOT_TOKEN || "",
     adminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID || process.env.TELEGRAM_CHAT_ID || "",
+    secret: process.env.PROMO_SECRET || process.env.TELEGRAM_BOT_TOKEN || "",
     discountPercent: Number(process.env.PROMO_DISCOUNT_PERCENT) || 10
   };
-}
-
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function sendJson(res, status, payload) {
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store"
-  });
-  res.end(JSON.stringify(payload));
-}
-
-function readJsonBody(req) {
-  return new Promise((resolve, reject) => {
-    let size = 0;
-    const chunks = [];
-    req.on("data", (chunk) => {
-      size += chunk.length;
-      if (size > 65536) {
-        reject(new Error("Payload too large"));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-    req.on("end", () => {
-      try {
-        const text = Buffer.concat(chunks).toString("utf8");
-        resolve(text ? JSON.parse(text) : {});
-      } catch {
-        reject(new Error("Invalid JSON"));
-      }
-    });
-    req.on("error", reject);
-  });
 }
 
 async function discoverGroupChatId(token) {
@@ -129,150 +93,11 @@ async function discoverGroupChatId(token) {
   return id;
 }
 
-function formatUsd(amount) {
-  return "$" + Number(amount).toLocaleString("en-US");
-}
-
-function buildTelegramMessage(body, refCode, verifiedPromo) {
-  const now = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Tashkent" });
-  const langLabel = (body.lang || "uz").toUpperCase();
-
-  if (body.type === "contact") {
-    const lines = [
-      `💬 <b>YANGI MASLAHAT SO'ROVI</b>`,
-      `🆔 Kod: <code>${escapeHtml(refCode)}</code>`,
-      ``,
-      `👤 <b>Mijoz:</b> ${escapeHtml(body.name)}`,
-      `📞 <b>Aloqa:</b> ${escapeHtml(body.phone)}`,
-      `🌍 <b>Yo'nalish:</b> ${escapeHtml(body.destination || "Maslahat kerak")}`
-    ];
-    if (body.message) {
-      lines.push(`📝 <b>Izoh:</b> ${escapeHtml(body.message)}`);
-    }
-    lines.push(``, `🌐 Til: ${escapeHtml(langLabel)} • 🕒 ${escapeHtml(now)}`);
-    return lines.join("\n");
-  }
-
-  let finalPriceText = body.totalPrice;
-  if (verifiedPromo?.valid && Number.isFinite(Number(body.baseTotalUsd)) && Number(body.baseTotalUsd) > 0) {
-    const base = Number(body.baseTotalUsd);
-    const discounted = Math.round(base * (1 - verifiedPromo.discountPercent / 100));
-    finalPriceText = formatUsd(discounted);
-  }
-
-  const lines = [
-    `✈️ <b>YANGI TUR BRONI</b>`,
-    `🆔 Buyurtma: <code>${escapeHtml(refCode)}</code>`,
-    ``,
-    `📍 <b>Yo'nalish:</b> ${escapeHtml(body.tourName)}`,
-    `🏷 <b>Toifa:</b> ${escapeHtml(body.tierName)}`,
-    `👥 <b>Sayohatchilar:</b> ${escapeHtml(body.guests)} kishi`,
-    `📅 <b>Jo'nash sanasi:</b> ${escapeHtml(body.date)}`,
-    `💵 <b>Yakuniy narx:</b> <b>${escapeHtml(finalPriceText)}</b>`
-  ];
-  if (body.savedAmount) {
-    lines.push(`🎉 <b>Mavsumiy chegirma:</b> ${escapeHtml(body.savedAmount)}`);
-  }
-  if (verifiedPromo?.valid) {
-    lines.push(`🎟 <b>Promokod:</b> <code>${escapeHtml(verifiedPromo.code)}</code> (-${verifiedPromo.discountPercent}%)`);
-  }
-  lines.push(
-    ``,
-    `👤 <b>Mijoz:</b> ${escapeHtml(body.name)}`,
-    `📞 <b>Telefon / TG:</b> ${escapeHtml(body.phone)}`
-  );
-  if (body.notes) {
-    lines.push(`📝 <b>Izoh:</b> ${escapeHtml(body.notes)}`);
-  }
-  lines.push(``, `🌐 Til: ${escapeHtml(langLabel)} • 🕒 ${escapeHtml(now)}`);
-  return lines.join("\n");
-}
-
-async function handlePromoValidate(req, res) {
-  let body;
-  try {
-    body = await readJsonBody(req);
-  } catch (err) {
-    sendJson(res, 400, { ok: false, valid: false, error: err.message });
-    return;
-  }
-
-  const result = await verifyPromoCode(body.code, getPromoConfig());
-  sendJson(res, 200, {
-    ok: true,
-    valid: result.valid,
-    discountPercent: result.valid ? result.discountPercent : 0
-  });
-}
-
-async function handleBookingRequest(req, res) {
-  let body;
-  try {
-    body = await readJsonBody(req);
-  } catch (err) {
-    sendJson(res, 400, { ok: false, error: err.message });
-    return;
-  }
-
-  const name = String(body.name || "").trim();
-  const phone = String(body.phone || "").trim();
-  if (!name || !phone) {
-    sendJson(res, 400, { ok: false, error: "Name and phone are required" });
-    return;
-  }
-
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) {
-    sendJson(res, 500, { ok: false, code: "MISSING_TOKEN", error: "TELEGRAM_BOT_TOKEN missing in .env" });
-    return;
-  }
-
-  let chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!chatId) {
-    chatId = await discoverGroupChatId(token);
-  }
-  if (!chatId) {
-    sendJson(res, 503, {
-      ok: false,
-      code: "MISSING_CHAT_ID",
-      error: "Telegram group chat ID not configured yet. Add @tur_arzonbot to your group and run npm run telegram:id."
-    });
-    return;
-  }
-
-  const verifiedPromo = body.promoCode
-    ? await verifyPromoCode(body.promoCode, getPromoConfig())
-    : { valid: false, discountPercent: 0 };
-
-  const refCode = "TA-" + Math.floor(100000 + Math.random() * 900000);
-  const text = buildTelegramMessage(body, refCode, verifiedPromo);
-
-  try {
-    const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-        parse_mode: "HTML"
-      })
-    });
-    const tgData = await tgRes.json();
-    if (!tgData.ok) {
-      sendJson(res, 502, { ok: false, code: "TELEGRAM_ERROR", error: tgData.description || "Telegram API error" });
-      return;
-    }
-    sendJson(res, 200, { ok: true, refCode });
-  } catch (err) {
-    sendJson(res, 502, { ok: false, code: "NETWORK_ERROR", error: err.message });
-  }
-}
-
 function resolveSafePath(reqUrl) {
   const cleanUrl = decodeURIComponent((reqUrl || "/").split("?")[0]);
   const relativePath = cleanUrl === "/" ? "index.html" : cleanUrl.replace(/^\/+/, "");
   const segments = relativePath.split(/[\\/]/);
-  if (segments.some((seg) => seg.startsWith("."))) {
+  if (segments.some((seg) => seg.startsWith(".")) || segments[0].toLowerCase() === "api") {
     return null;
   }
   if (BLOCKED_FILES.has(relativePath.toLowerCase())) {
@@ -291,13 +116,46 @@ const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
 
   if (req.method === "POST" && urlPath === "/api/promo/validate") {
-    await handlePromoValidate(req, res);
-    return;
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, valid: false, error: err.message });
+    }
+    const result = await verifyPromoCode(body.code, getPromoConfig());
+    return sendJson(res, 200, {
+      ok: true,
+      valid: result.valid,
+      discountPercent: result.valid ? result.discountPercent : 0
+    });
   }
 
   if (req.method === "POST" && urlPath === "/api/booking") {
-    await handleBookingRequest(req, res);
-    return;
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, error: err.message });
+    }
+
+    const token = process.env.TELEGRAM_BOT_TOKEN || "";
+    let chatId = process.env.TELEGRAM_CHAT_ID || "";
+    if (!chatId && token) {
+      chatId = await discoverGroupChatId(token);
+    }
+
+    try {
+      const result = await processBookingRequest({
+        body,
+        token,
+        chatId,
+        promoSecret: process.env.PROMO_SECRET || "",
+        promoDiscountPercent: Number(process.env.PROMO_DISCOUNT_PERCENT) || 10
+      });
+      return sendJson(res, result.status, result.payload);
+    } catch (err) {
+      return sendJson(res, 502, { ok: false, code: "NETWORK_ERROR", error: err.message });
+    }
   }
 
   const filePath = resolveSafePath(req.url);
@@ -353,7 +211,6 @@ server.on("listening", async () => {
   console.log(`  Promokod: Haftalik tizim faol (faqat admin Telegramida ko'rinadi)`);
   console.log(`  To'xtatish: Ctrl + C\n`);
 
-  // Check every 15 minutes for week turnover
   const promoTimer = setInterval(() => {
     ensureWeeklyPromo(getPromoConfig()).catch(() => {});
   }, 15 * 60 * 1000);

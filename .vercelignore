@@ -1,0 +1,7 @@
+.env
+.env.example
+.promo-state.json
+.git
+server.mjs
+promo-manager.mjs
+telegram-setup.mjs
