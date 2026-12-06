@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurArzon — Dunyo bo'ylab orzuingizdagi sayohatlar</title>
+  <meta name="description" content="Dubay, Umra, AQSH, Rossiya, Shveytsariya, Xitoy, Yaponiya, Yevropa, Osiyo va Amerika bo'ylab hamyonbop va premium turlar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('turarzon_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = savedTheme || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var savedLang = localStorage.getItem('turarzon_lang');
+        if (savedLang && (savedLang === 'uz' || savedLang === 'ru' || savedLang === 'en')) {
+          document.documentElement.setAttribute('lang', savedLang);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="TurArzon Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>TurArzon</strong>
+          <small data-i18n="brandTagline">Premium & Hamyonbop Turlar</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a href="#destinations" data-i18n="nav.destinations">Yo'nalishlar</a>
+        <a href="#collections" data-i18n="nav.collections">Maxsus turlar</a>
+        <a href="#advantages" data-i18n="nav.advantages">Afzalliklar</a>
+        <a href="#reviews" data-i18n="nav.reviews">Fikrlar</a>
+        <a href="#faq" data-i18n="nav.faq">Savollar</a>
+        <a href="#contact" data-i18n="nav.contact">Bog'lanish</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="uz">UZB</button>
+          <button type="button" class="lang-btn" data-lang="ru">RUS</button>
+          <button type="button" class="lang-btn" data-lang="en">ENG</button>
+        </div>
+
+        <!-- Theme Toggle (Day / Night) -->
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <span class="theme-icon sun" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+          <span class="theme-icon moon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </span>
+          <span class="theme-label" id="themeLabel">Kunduzgi</span>
+        </button>
+
+        <!-- Saved Tours Button -->
+        <button type="button" class="saved-btn" id="openSavedBtn" aria-label="Saved tours">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+          </svg>
+          <span class="saved-count" id="savedCountBadge">0</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Nav Drawer -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay" hidden>
+    <div class="mobile-nav-panel">
+      <div class="mobile-nav-head">
+        <strong>TurArzon</strong>
+        <button type="button" class="icon-close-btn" id="closeMobileNavBtn" aria-label="Close menu">&times;</button>
+      </div>
+      <nav class="mobile-nav-links" id="mobileNavLinks">
+        <a href="#destinations" data-i18n="nav.destinations">Yo'nalishlar</a>
+        <a href="#collections" data-i18n="nav.collections">Maxsus turlar</a>
+        <a href="#advantages" data-i18n="nav.advantages">Afzalliklar</a>
+        <a href="#reviews" data-i18n="nav.reviews">Fikrlar</a>
+        <a href="#faq" data-i18n="nav.faq">Savollar</a>
+        <a href="#contact" data-i18n="nav.contact">Bog'lanish</a>
+      </nav>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-main">
+          <div class="hero-eyebrow" data-i18n="hero.eyebrow">
+            24+ davlat • Ishonchli viza yordami • Eng yaxshi narx kafolati
+          </div>
+          <h1 class="hero-title">
+            <span data-i18n="hero.titlePrefix">Dunyo eshiklarini</span>
+            <em data-i18n="hero.titleHighlight">biz bilan oching</em>
+          </h1>
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            Dubay va Umradan tortib Shveytsariya, Yaponiya, Italiya hamda Amerikagacha — qulay aviaparvoz, 4–5★ mehmonxonalar va unutilmas taassurotlar bir joyda.
+          </p>
+
+          <!-- Interactive Search Bar -->
+          <form class="hero-search-bar" id="heroSearchForm">
+            <div class="search-field search-input-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                type="text"
+                id="heroSearchInput"
+                data-i18n-placeholder="hero.searchPlaceholder"
+                placeholder="Davlat yoki shahar nomi (masalan: Dubay, Umra, Parij)..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="search-field search-select-wrap">
+              <label for="heroRegionSelect" data-i18n="hero.regionLabel">Hudud</label>
+              <select id="heroRegionSelect">
+                <option value="all" data-i18n="hero.allRegions">Barcha hududlar</option>
+                <option value="middle-east" data-i18n="destinations.categories.middle-east">Yaqin Sharq va Umra</option>
+                <option value="europe" data-i18n="destinations.categories.europe">Yevropa</option>
+                <option value="asia" data-i18n="destinations.categories.asia">Osiyo va Orollar</option>
+                <option value="americas" data-i18n="destinations.categories.americas">Amerika</option>
+              </select>
+            </div>
+
+            <div class="search-field search-guests-wrap">
+              <span class="field-caption" data-i18n="hero.travelersLabel">Sayohatchilar</span>
+              <div class="stepper">
+                <button type="button" id="heroGuestsMinus" aria-label="-">−</button>
+                <span><strong id="heroGuestsCount">2</strong> <small data-i18n="hero.travelerUnit">kishi</small></span>
+                <button type="button" id="heroGuestsPlus" aria-label="+">+</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary hero-search-btn" data-i18n="hero.searchBtn">
+              Tur topish
+            </button>
+          </form>
+
+          <!-- Trending Chips -->
+          <div class="trending-row">
+            <span class="trending-label" data-i18n="hero.popularLabel">Mashhur:</span>
+            <div class="trending-chips" id="trendingChips"></div>
+          </div>
+        </div>
+
+        <!-- Spotlight Destination Card -->
+        <aside class="hero-spotlight" id="heroSpotlight">
+          <div class="spotlight-label" data-i18n="hero.featuredPhotoLabel">Kunning eng go'zal manzarasi</div>
+          <div class="spotlight-info">
+            <h2 id="spotlightTitle">Shveytsariya</h2>
+            <p id="spotlightCities">Lauterbrunnen • Lyutsern • Tsyurix</p>
+            <div class="spotlight-bottom">
+              <div class="spotlight-price-wrap">
+                <div class="spotlight-old-row">
+                  <s class="spotlight-old-price" id="spotlightOldPrice">$1,680</s>
+                  <span class="discount-pill" id="spotlightDiscountBadge">-21%</span>
+                </div>
+                <span class="spotlight-price" id="spotlightPrice">$1,320</span>
+              </div>
+              <button type="button" class="btn-ghost-light" id="spotlightExploreBtn" data-i18n="hero.exploreTour">
+                Turni ko'rish
+              </button>
+            </div>
+          </div>
+          <div class="spotlight-dots" id="spotlightDots" aria-label="Hero slides"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Trust / Stats Strip -->
+    <section class="stats-strip">
+      <div class="container stats-grid" id="statsGrid"></div>
+    </section>
+
+    <!-- Main Destinations Explorer -->
+    <section class="section" id="destinations">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="destinations.eyebrow">Tanlangan yo'nalishlar</span>
+          <h2 class="section-title" data-i18n="destinations.title">Dunyoning eng go'zal manzillari</h2>
+          <p class="section-subtitle" data-i18n="destinations.subtitle">
+            Har bir sayohat dasturi tajribali gidlar, qulay transfer va hamyonbop narxlar asosida tuzilgan.
+          </p>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="catalog-toolbar">
+          <div class="category-tabs" id="categoryTabs" role="tablist"></div>
+
+          <div class="toolbar-controls">
+            <div class="toolbar-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                type="search"
+                id="catalogSearchInput"
+                data-i18n-placeholder="destinations.searchPlaceholder"
+                placeholder="Qidirish: davlat, shahar yoki diqqatga sazovor joy..."
+              />
+            </div>
+
+            <button type="button" class="filter-toggle-btn" id="savedFilterBtn" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+              </svg>
+              <span data-i18n="destinations.savedOnly">Faqat saqlanganlar</span>
+            </button>
+
+            <label class="sort-wrap">
+              <span data-i18n="destinations.sortLabel">Saralash:</span>
+              <select id="sortSelect">
+                <option value="featured" data-i18n="destinations.sortFeatured">Tavsiya etilgan</option>
+                <option value="price-asc" data-i18n="destinations.sortPriceAsc">Narxi: arzondan qimmatga</option>
+                <option value="price-desc" data-i18n="destinations.sortPriceDesc">Narxi: qimmatdan arzonga</option>
+                <option value="discount" data-i18n="destinations.sortDiscount">Eng katta chegirmalar</option>
+                <option value="duration" data-i18n="destinations.sortDuration">Davomiyligi bo'yicha</option>
+                <option value="rating" data-i18n="destinations.sortRating">Reyting bo'yicha</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <span id="resultsCountLabel">24 ta tur topildi</span>
+        </div>
+
+        <!-- Destinations Cards Grid -->
+        <div class="destinations-grid" id="destinationsGrid"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">🧭</div>
+          <h3 data-i18n="destinations.noResultsTitle">Mos keladigan tur topilmadi</h3>
+          <p data-i18n="destinations.noResultsDesc">Qidiruv so'zini o'zgartiring yoki barcha filtrlarni tozalang.</p>
+          <button type="button" class="btn-primary" id="resetFiltersBtn" data-i18n="destinations.resetFilters">
+            Filtrlarni tozalash
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Collections -->
+    <section class="section section-alt" id="collections">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="collections.eyebrow">Maxsus to'plamlar</span>
+          <h2 class="section-title" data-i18n="collections.title">Kayfiyat va maqsadingizga mos sayohatlar</h2>
+          <p class="section-subtitle" data-i18n="collections.subtitle">
+            Oilaviy dam olish, muqaddas Umra ziyorati yoki Yevropa bo'ylab katta sayohatni tanlang.
+          </p>
+        </div>
+
+        <div class="collections-grid" id="collectionsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Advantages -->
+    <section class="section" id="advantages">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="advantages.eyebrow">Nega aynan TurArzon?</span>
+          <h2 class="section-title" data-i18n="advantages.title">Sizning xotirjamligingiz — bizning ustuvorligimiz</h2>
+        </div>
+
+        <div class="advantages-grid" id="advantagesGrid"></div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="howItWorks.eyebrow">Qanday ishlaydi?</span>
+          <h2 class="section-title" data-i18n="howItWorks.title">3 oddiy qadamda sayohatga chiqing</h2>
+        </div>
+
+        <div class="steps-grid" id="stepsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="reviews.eyebrow">Mijozlarimiz fikrlari</span>
+          <h2 class="section-title" data-i18n="reviews.title">Biz bilan sayohat qilganlar taassurotlari</h2>
+        </div>
+
+        <div class="reviews-grid" id="reviewsGrid"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="container container-narrow">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="faq.eyebrow">Ko'p beriladigan savollar</span>
+          <h2 class="section-title" data-i18n="faq.title">Sayohatdan oldin bilishingiz kerak bo'lgan ma'lumotlar</h2>
+        </div>
+
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- Contact / Custom Tour Request -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-info">
+            <span class="section-eyebrow" data-i18n="contact.eyebrow">Maxsus taklif oling</span>
+            <h2 class="section-title" data-i18n="contact.title">Qayerga borishni hal qilolmadingizmi?</h2>
+            <p class="contact-desc" data-i18n="contact.subtitle">
+              Kontaktlaringizni qoldiring — sayohat mutaxassisimiz byudjetingizga mos 3 ta eng yaxshi variantni bepul hisoblab beradi.
+            </p>
+
+            <div class="contact-details">
+              <div class="contact-item">
+                <strong data-i18n="contact.phoneLabel">Telefon</strong>
+                <span>+998 (71) 200-45-90</span>
+              </div>
+              <div class="contact-item">
+                <strong data-i18n="contact.officeLabel">Manzil</strong>
+                <span data-i18n="contact.officeAddress">Toshkent sh., Amir Temur shoh ko'chasi, 108</span>
+              </div>
+              <div class="contact-item">
+                <strong data-i18n="contact.hoursLabel">Ish vaqti</strong>
+                <span data-i18n="contact.hoursValue">Har kuni: 09:00 – 21:00</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contactForm">
+            <div class="form-row">
+              <input type="text" id="contactName" required data-i18n-placeholder="contact.formName" placeholder="Ismingiz" />
+              <input type="text" id="contactPhone" required data-i18n-placeholder="contact.formPhone" placeholder="Telefon yoki Telegram (@username)" />
+            </div>
+            <select id="contactDestination"></select>
+            <textarea id="contactMessage" rows="3" data-i18n-placeholder="contact.formMessage" placeholder="Qo'shimcha istaklaringiz (sana, kishi soni...)"></textarea>
+            <button type="submit" class="btn-primary btn-block" data-i18n="contact.formSubmit">
+              Bepul maslahat olish
+            </button>
+            <div class="form-feedback" id="contactFeedback" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M2 12h20"></path>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>TurArzon</strong>
+          </span>
+        </a>
+        <p data-i18n="footer.about">
+          TurArzon — O'zbekistondan va butun dunyo bo'ylab ishonchli, hamyonbop hamda unutilmas sayohatlarni tashkil etuvchi zamonaviy turizm agentligi.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="footer.quickLinks">Tezkor havolalar</h4>
+        <ul>
+          <li><a href="#destinations" data-i18n="nav.destinations">Yo'nalishlar</a></li>
+          <li><a href="#collections" data-i18n="nav.collections">Maxsus turlar</a></li>
+          <li><a href="#advantages" data-i18n="nav.advantages">Afzalliklar</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">Savollar</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="footer.popularCountries">Mashhur davlatlar</h4>
+        <ul class="footer-country-links" id="footerCountryLinks"></ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p data-i18n="footer.legal">© 2026 TurArzon Travel. Barcha huquqlar himoyalangan.</p>
+    </div>
+  </footer>
+
+  <!-- Tour Details & Booking Modal -->
+  <div class="modal-overlay" id="tourModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTourTitle">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="Close">
+        &times;
+      </button>
+
+      <div class="modal-hero">
+        <img id="modalTourImg" src="" alt="" />
+        <div class="modal-hero-scrim"></div>
+        <div class="modal-hero-caption">
+          <span class="modal-badge" id="modalTourBadge"></span>
+          <h2 id="modalTourTitle"></h2>
+          <p id="modalTourCities"></p>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-info-col">
+          <div class="modal-facts">
+            <div class="fact-box">
+              <small data-i18n="modal.duration">Davomiyligi</small>
+              <strong id="modalDuration"></strong>
+            </div>
+            <div class="fact-box">
+              <small data-i18n="modal.bestSeason">Eng yaxshi mavsum</small>
+              <strong id="modalSeason"></strong>
+            </div>
+            <div class="fact-box">
+              <small data-i18n="modal.visaInfo">Viza tartibi</small>
+              <strong id="modalVisa"></strong>
+            </div>
+          </div>
+
+          <p class="modal-desc" id="modalTourDesc"></p>
+
+          <h3 data-i18n="modal.highlightsTitle">Sayohat dasturi va asosiy manzillar</h3>
+          <ul class="modal-highlights" id="modalHighlights"></ul>
+
+          <h3 data-i18n="modal.includedTitle">Tur tarkibiga kiradi</h3>
+          <div class="modal-perks" id="modalPerks"></div>
+        </div>
+
+        <div class="modal-booking-col">
+          <h3 data-i18n="modal.tierTitle">Paket toifasini tanlang</h3>
+          <div class="tier-selector" id="tierSelector"></div>
+
+          <div class="booking-travelers-row">
+            <span data-i18n="modal.travelersCount">Sayohatchilar soni</span>
+            <div class="stepper">
+              <button type="button" id="modalGuestsMinus" aria-label="-">−</button>
+              <strong id="modalGuestsCount">2</strong>
+              <button type="button" id="modalGuestsPlus" aria-label="+">+</button>
+            </div>
+          </div>
+
+          <div class="promo-box">
+            <div class="promo-input-row">
+              <input
+                type="text"
+                id="promoCodeInput"
+                data-i18n-placeholder="modal.promoPlaceholder"
+                placeholder="Promokod"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" class="btn-secondary promo-apply-btn" id="promoApplyBtn" data-i18n="modal.promoApply">
+                Qo'llash
+              </button>
+            </div>
+            <small class="promo-status" id="promoStatus" hidden></small>
+          </div>
+
+          <div class="booking-total-bar">
+            <div class="modal-total-label">
+              <span data-i18n="modal.totalEstimate">Umumiy chegirmali narx:</span>
+              <small class="save-badge" id="modalSaveBadge"></small>
+            </div>
+            <div class="modal-total-values">
+              <s class="price-old" id="modalOldTotalPrice">$1,380</s>
+              <strong id="modalTotalPrice">$1,040</strong>
+            </div>
+          </div>
+
+          <form class="modal-booking-form" id="modalBookingForm">
+            <h4 data-i18n="modal.bookingTitle">Turni band qilish</h4>
+            <input type="text" id="bookingName" required data-i18n-placeholder="modal.namePlaceholder" placeholder="To'liq ismingiz" />
+            <input type="text" id="bookingPhone" required data-i18n-placeholder="modal.phonePlaceholder" placeholder="+998 90 123 45 67" />
+            <input type="date" id="bookingDate" required />
+            <input type="text" id="bookingNotes" data-i18n-placeholder="modal.notesPlaceholder" placeholder="Izoh (ixtiyoriy)" />
+            <div class="form-feedback is-error" id="bookingErrorBox" hidden></div>
+            <button type="submit" class="btn-primary btn-block" id="bookingSubmitBtn" data-i18n="modal.confirmBooking">
+              Ariza yuborish
+            </button>
+          </form>
+
+          <div class="booking-success-box" id="bookingSuccessBox" hidden>
+            <div class="success-check">✓</div>
+            <h4 data-i18n="modal.bookingSuccessTitle">Arizangiz muvaffaqiyatli yuborildi!</h4>
+            <p><span data-i18n="modal.bookingSuccessBody">Buyurtma raqamingiz:</span> <strong id="bookingRefCode"></strong></p>
+            <small data-i18n="modal.bookingSuccessHint">Menejerimiz 15 daqiqa ichida siz bilan bog'lanib tafsilotlarni tasdiqlaydi.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Tours Drawer -->
+  <div class="drawer-overlay" id="savedDrawer" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h3 data-i18n="drawer.title">Saqlangan turlar</h3>
+        <button type="button" class="icon-close-btn" id="closeDrawerBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="drawer-body" id="savedDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- Scroll To Top -->
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Back to top" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6"></path>
+    </svg>
+  </button>
+
+  <script src="./i18n.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
