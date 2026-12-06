@@ -7,6 +7,7 @@ import { processBookingRequest, readJsonBody, sendJson } from "./api/_lib/bookin
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = __dirname;
+const PUBLIC_DIR = path.join(ROOT_DIR, "public");
 const ENV_PATH = path.join(ROOT_DIR, ".env");
 
 const BLOCKED_FILES = new Set([
@@ -103,8 +104,8 @@ function resolveSafePath(reqUrl) {
   if (BLOCKED_FILES.has(relativePath.toLowerCase())) {
     return null;
   }
-  const fullPath = path.resolve(ROOT_DIR, relativePath);
-  if (!fullPath.startsWith(ROOT_DIR)) {
+  const fullPath = path.resolve(PUBLIC_DIR, relativePath);
+  if (!fullPath.startsWith(PUBLIC_DIR)) {
     return null;
   }
   return fullPath;
