@@ -51,21 +51,50 @@ export function getWeeklyPromoDetails({ secret, discountPercent = 10, now = new 
   };
 }
 
-export function verifyPromoCode(rawInput, { secret, discountPercent = 10, now = new Date() } = {}) {
+function timingSafeMatch(expectedStr, actualStr) {
+  const expected = Buffer.from(String(expectedStr).toUpperCase(), "utf8");
+  const actual = Buffer.from(String(actualStr).toUpperCase(), "utf8");
+  if (expected.length === 0 || expected.length !== actual.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(expected, actual);
+}
+
+export function verifyPromoCode(
+  rawInput,
+  {
+    secret,
+    discountPercent = 10,
+    now = new Date(),
+    customCode = process.env.CUSTOM_PROMO_CODE,
+    customDiscount = process.env.CUSTOM_PROMO_DISCOUNT,
+    customExpiresAt = process.env.CUSTOM_PROMO_EXPIRES_AT
+  } = {}
+) {
   const normalized = String(rawInput || "").trim().toUpperCase();
-  if (!normalized || normalized.length > 32 || !secret) {
+  if (!normalized || normalized.length > 32) {
+    return { valid: false, discountPercent: 0 };
+  }
+
+  // Check special time-limited custom promo code first (e.g. 3-day campaign)
+  const cleanCustom = String(customCode || "").trim().toUpperCase();
+  if (cleanCustom) {
+    const expMs = customExpiresAt ? Date.parse(String(customExpiresAt).trim()) : NaN;
+    const isNotExpired = !customExpiresAt || (!Number.isNaN(expMs) && now.getTime() <= expMs);
+    if (isNotExpired && timingSafeMatch(cleanCustom, normalized)) {
+      const pct = Math.min(95, Math.max(1, Number(customDiscount) || 0));
+      if (pct > 0) {
+        return { valid: true, discountPercent: pct, code: cleanCustom, custom: true };
+      }
+    }
+  }
+
+  if (!secret) {
     return { valid: false, discountPercent: 0 };
   }
 
   const details = getWeeklyPromoDetails({ secret, discountPercent, now });
-  const expected = Buffer.from(details.code.toUpperCase(), "utf8");
-  const actual = Buffer.from(normalized, "utf8");
-
-  if (expected.length !== actual.length) {
-    return { valid: false, discountPercent: 0 };
-  }
-
-  const isMatch = crypto.timingSafeEqual(expected, actual);
+  const isMatch = timingSafeMatch(details.code, normalized);
   return isMatch
     ? { valid: true, discountPercent: details.discountPercent, code: details.code, weekKey: details.weekKey }
     : { valid: false, discountPercent: 0 };
