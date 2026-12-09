@@ -18,7 +18,7 @@ window.TUR_ARZON_I18N = {
       bookQuick: "Buyurtma berish"
     },
     hero: {
-      eyebrow: "24+ davlat • 27% gacha mavsumiy chegirmalar • Viza yordami",
+      eyebrow: "24+ davlat • 32% gacha haftalik chegirmalar • Viza yordami",
       titlePrefix: "Dunyo eshiklarini",
       titleHighlight: "biz bilan oching",
       subtitle:
@@ -291,7 +291,7 @@ window.TUR_ARZON_I18N = {
       bookQuick: "Оставить заявку"
     },
     hero: {
-      eyebrow: "24+ страны • Сезонные скидки до 27% • Визовая поддержка",
+      eyebrow: "24+ страны • Еженедельные скидки до 32% • Визовая поддержка",
       titlePrefix: "Откройте весь мир",
       titleHighlight: "вместе с нами",
       subtitle:
@@ -564,7 +564,7 @@ window.TUR_ARZON_I18N = {
       bookQuick: "Book a Tour"
     },
     hero: {
-      eyebrow: "24+ Countries • Up to 27% Seasonal Discounts • Visa Support",
+      eyebrow: "24+ Countries • Weekly Discounts Up to 32% • Visa Support",
       titlePrefix: "Explore the world",
       titleHighlight: "on your terms",
       subtitle:

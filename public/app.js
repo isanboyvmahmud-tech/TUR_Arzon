@@ -167,8 +167,72 @@
   }
 
   function getDiscountPercent(tour) {
+    if (typeof tour.weeklyDiscount === "number") return tour.weeklyDiscount;
     if (!tour.oldPrice || tour.oldPrice <= tour.price) return 0;
     return Math.round(((tour.oldPrice - tour.price) / tour.oldPrice) * 100);
+  }
+
+  // Weighted weekly discounts: 10%-24% common, 25%-32% progressively rarer, max 32%
+  const WEEKLY_DISCOUNT_WEIGHTS = [
+    [10, 65], [11, 70], [12, 75], [13, 80], [14, 85],
+    [15, 85], [16, 75], [17, 65], [18, 55], [19, 55],
+    [20, 50], [21, 45], [22, 42], [23, 36], [24, 32],
+    [25, 25], [26, 19], [27, 14], [28, 10],
+    [29, 7],  [30, 5],  [31, 3],  [32, 2]
+  ];
+
+  function getTashkentWeekKey(now = new Date()) {
+    const tashkentMs = now.getTime() + 5 * 60 * 60 * 1000;
+    const local = new Date(tashkentMs);
+    const temp = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()));
+    const dayNum = temp.getUTCDay() || 7;
+    temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil(((temp - yearStart) / 86400000 + 1) / 7);
+    return `${temp.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+  }
+
+  function hashString32(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 2246822507);
+    h ^= h >>> 13;
+    h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  function getWeeklyDiscountForTour(tourId, weekKey) {
+    const roll = hashString32(`${weekKey}:${tourId}`) % 1000;
+    let cumulative = 0;
+    for (let i = 0; i < WEEKLY_DISCOUNT_WEIGHTS.length; i++) {
+      cumulative += WEEKLY_DISCOUNT_WEIGHTS[i][1];
+      if (roll < cumulative) {
+        return WEEKLY_DISCOUNT_WEIGHTS[i][0];
+      }
+    }
+    return 15;
+  }
+
+  let activeDiscountWeekKey = "";
+
+  function applyWeeklyDiscounts() {
+    const weekKey = getTashkentWeekKey();
+    if (weekKey === activeDiscountWeekKey) return false;
+    activeDiscountWeekKey = weekKey;
+
+    DESTINATIONS.forEach((tour) => {
+      const baseOld = tour.oldPrice || tour.price;
+      tour.oldPrice = baseOld;
+      const pct = getWeeklyDiscountForTour(tour.id, weekKey);
+      tour.weeklyDiscount = pct;
+      tour.price = Math.round((baseOld * (100 - pct)) / 100);
+    });
+    return true;
   }
 
   function applyTheme(theme) {
@@ -1109,8 +1173,15 @@
   }
 
   // Initialize
+  applyWeeklyDiscounts();
   setupHeroSlides();
   bindEvents();
   applyTheme(state.theme);
   applyLanguage(state.lang);
+
+  setInterval(() => {
+    if (applyWeeklyDiscounts()) {
+      renderAll();
+    }
+  }, 15 * 60 * 1000);
 })();
